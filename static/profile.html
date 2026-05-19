@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль — BookStore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .tab-btn { transition: all 0.2s; }
+        .tab-btn.active { background: #059669; color: white; }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900">
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-x-8">
+                    <a href="index.html" class="flex items-center gap-x-2 text-2xl font-semibold">
+                        📚 <span class="text-emerald-600">BookStore</span>
+                    </a>
+                    <a href="index.html" class="hover:text-emerald-600 font-medium">Главная</a>
+                    <a href="favorites.html" class="hover:text-emerald-600 font-medium">Избранное</a>
+                    <a href="cart.html" class="hover:text-emerald-600 font-medium">Корзина</a>
+                </div>
+                <div class="flex items-center gap-x-4">
+                    <div class="flex items-center gap-x-3 cursor-default">
+                        <div id="user-avatar-nav" class="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center font-medium text-sm">?</div>
+                        <span id="user-name-nav" class="text-sm font-medium">Загрузка...</span>
+                    </div>
+                    <button onclick="logout()" class="text-zinc-400 hover:text-red-500 transition-colors ml-2">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="not-auth" class="hidden max-w-md mx-auto mt-32 text-center">
+        <div class="text-6xl mb-6">🔒</div>
+        <h2 class="text-2xl font-semibold mb-3">Войдите в аккаунт</h2>
+        <p class="text-zinc-500 mb-8">Чтобы просмотреть профиль, необходимо авторизоваться</p>
+        <a href="index.html" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-2xl font-medium">На главную</a>
+    </div>
+
+    <div id="profile-content" class="hidden max-w-5xl mx-auto px-6 py-10">
+
+        <div class="bg-white rounded-3xl p-8 border border-zinc-100 mb-8">
+            <div class="flex items-center gap-6">
+                <div id="avatar-big" class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl font-semibold">?</div>
+                <div class="flex-1">
+                    <h1 id="profile-name" class="text-3xl font-semibold">Имя</h1>
+                    <p id="profile-email" class="text-zinc-500 mt-1">email</p>
+                    <div class="flex items-center gap-3 mt-3">
+                        <span id="profile-role" class="bg-zinc-100 text-zinc-600 px-3 py-1 rounded-full text-sm">Клиент</span>
+                        <span id="profile-balance" class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-sm font-medium">Баланс: — ₽</span>
+                    </div>
+                </div>
+                <button onclick="logout()" class="px-6 py-3 border border-red-200 text-red-500 hover:bg-red-50 rounded-2xl text-sm font-medium transition-colors">
+                    <i class="fa-solid fa-right-from-bracket mr-2"></i>Выйти
+                </button>
+            </div>
+        </div>
+
+        <div class="flex gap-2 mb-6">
+            <button onclick="showTab('orders')" id="tab-orders" class="tab-btn active px-6 py-2.5 rounded-2xl text-sm font-medium border border-transparent">
+                <i class="fa-solid fa-box mr-2"></i>Мои заказы
+            </button>
+            <button onclick="showTab('favorites')" id="tab-favorites" class="tab-btn px-6 py-2.5 rounded-2xl text-sm font-medium border border-zinc-200 text-zinc-600">
+                <i class="fa-solid fa-heart mr-2"></i>Избранное
+            </button>
+            <button onclick="showTab('library')" id="tab-library" class="tab-btn px-6 py-2.5 rounded-2xl text-sm font-medium border border-zinc-200 text-zinc-600">
+                <i class="fa-solid fa-book-open mr-2"></i>Библиотека
+            </button>
+        </div>
+
+        <div id="panel-orders">
+            <div id="orders-list" class="space-y-4">
+                <div class="text-center py-12 text-zinc-400">Загрузка заказов...</div>
+            </div>
+        </div>
+
+        <div id="panel-favorites" class="hidden">
+            <div id="favorites-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center py-12 text-zinc-400 col-span-full">Загрузка избранного...</div>
+            </div>
+        </div>
+
+        <div id="panel-library" class="hidden">
+            <div id="library-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center py-12 text-zinc-400 col-span-full">Загрузка библиотеки...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8004/api/v1';
+        const currentToken = localStorage.getItem('token');
+        let currentUser = null;
+
+        const STATUS_LABELS = {
+            pending: { label: 'Ожидает', color: 'bg-yellow-50 text-yellow-700' },
+            processing: { label: 'В обработке', color: 'bg-blue-50 text-blue-700' },
+            shipped: { label: 'Отправлен', color: 'bg-purple-50 text-purple-700' },
+            delivered: { label: 'Доставлен', color: 'bg-emerald-50 text-emerald-700' },
+            cancelled: { label: 'Отменён', color: 'bg-red-50 text-red-700' },
+        };
+
+        function showTab(name) {
+            ['orders', 'favorites', 'library'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('active');
+                btn.classList.add('border-zinc-200', 'text-zinc-600');
+                btn.classList.remove('border-transparent');
+            });
+            document.getElementById(`panel-${name}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${name}`);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('border-zinc-200', 'text-zinc-600');
+            activeBtn.classList.add('border-transparent');
+        }
+
+        async function loadProfile() {
+            if (!currentToken) {
+                document.getElementById('not-auth').classList.remove('hidden');
+                return;
+            }
+            const res = await fetch(`${API_BASE}/users/me`, { headers: { Authorization: `Bearer ${currentToken}` } });
+            if (!res.ok) { localStorage.removeItem('token'); location.reload(); return; }
+            currentUser = await res.json();
+
+            document.getElementById('profile-content').classList.remove('hidden');
+            const initials = currentUser.full_name.split(' ').map(w => w[0]).join('').slice(0,2);
+            document.getElementById('avatar-big').textContent = initials;
+            document.getElementById('user-avatar-nav').textContent = initials;
+            document.getElementById('user-name-nav').textContent = currentUser.full_name;
+            document.getElementById('profile-name').textContent = currentUser.full_name;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-role').textContent =
+                currentUser.role === 'admin' ? 'Администратор' :
+                currentUser.role === 'employee' ? 'Сотрудник' : 'Клиент';
+
+            // Load balance
+            const balRes = await fetch(`${API_BASE}/users/me/balance`, { headers: { Authorization: `Bearer ${currentToken}` } });
+            if (balRes.ok) {
+                const bal = await balRes.json();
+                document.getElementById('profile-balance').textContent = `Баланс: ${parseFloat(bal.balance_rub).toFixed(2)} ₽`;
+            }
+
+            loadOrders();
+            loadFavorites();
+            loadLibrary();
+        }
+
+        async function loadOrders() {
+            const res = await fetch(`${API_BASE}/users/me/orders`, { headers: { Authorization: `Bearer ${currentToken}` } });
+            const container = document.getElementById('orders-list');
+            if (!res.ok) { container.innerHTML = '<div class="text-center py-12 text-red-400">Ошибка загрузки заказов</div>'; return; }
+            const orders = await res.json();
+            if (!orders.length) { container.innerHTML = '<div class="text-center py-12 text-zinc-400">У вас ещё нет заказов</div>'; return; }
+            container.innerHTML = orders.map(order => {
+                const s = STATUS_LABELS[order.status] || { label: order.status, color: 'bg-zinc-100 text-zinc-600' };
+                const date = new Date(order.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+                return `
+                <div class="bg-white rounded-2xl p-6 border border-zinc-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="font-semibold text-lg">Заказ #${order.id}</span>
+                            <span class="text-zinc-400 text-sm ml-3">${date}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium ${s.color}">${s.label}</span>
+                            <span class="text-xl font-semibold">${parseFloat(order.total_amount).toFixed(2)} ₽</span>
+                        </div>
+                    </div>
+                    ${order.items && order.items.length ? `
+                    <div class="border-t border-zinc-100 pt-4 space-y-2">
+                        ${order.items.map(item => `
+                            <div class="flex justify-between text-sm text-zinc-600">
+                                <span>${escapeHtml(item.title || 'Книга #' + item.book_id)} × ${item.quantity}</span>
+                                <span>${parseFloat(item.price_at_purchase * item.quantity).toFixed(2)} ₽</span>
+                            </div>
+                        `).join('')}
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        async function loadFavorites() {
+            const res = await fetch(`${API_BASE}/favorites/`, { headers: { Authorization: `Bearer ${currentToken}` } });
+            const container = document.getElementById('favorites-grid');
+            if (!res.ok) { container.innerHTML = '<div class="text-center py-12 text-red-400 col-span-full">Ошибка загрузки</div>'; return; }
+            const favs = await res.json();
+            if (!favs.length) { container.innerHTML = '<div class="text-center py-12 text-zinc-400 col-span-full">Избранное пусто</div>'; return; }
+            container.innerHTML = favs.map(fav => `
+                <a href="book_detail.html?id=${fav.book_id}" class="bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:shadow-md transition-shadow block">
+                    <img src="https://picsum.photos/id/${100 + fav.book_id}/300/400" class="w-full aspect-[3/4] object-cover">
+                    <div class="p-3">
+                        <div class="font-medium text-sm leading-tight mb-1">${escapeHtml(fav.title)}</div>
+                        <div class="text-zinc-400 text-xs mb-2">${escapeHtml(fav.author_name || '')}</div>
+                        <div class="font-semibold text-emerald-600">${parseFloat(fav.price_amount).toFixed(2)} ₽</div>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        async function loadLibrary() {
+            const res = await fetch(`${API_BASE}/users/me/library`, { headers: { Authorization: `Bearer ${currentToken}` } });
+            const container = document.getElementById('library-grid');
+            if (!res.ok) { container.innerHTML = '<div class="text-center py-12 text-red-400 col-span-full">Ошибка загрузки</div>'; return; }
+            const books = await res.json();
+            if (!books.length) { container.innerHTML = '<div class="text-center py-12 text-zinc-400 col-span-full">Библиотека пуста — купите электронные книги</div>'; return; }
+            container.innerHTML = books.map(book => `
+                <a href="book_detail.html?id=${book.id}" class="bg-white rounded-2xl overflow-hidden border border-zinc-100 hover:shadow-md transition-shadow block">
+                    <div class="relative">
+                        <img src="https://picsum.photos/id/${100 + book.id}/300/400" class="w-full aspect-[3/4] object-cover">
+                        <span class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-full">
+                            <i class="fa-solid fa-file-pdf mr-1"></i>PDF
+                        </span>
+                    </div>
+                    <div class="p-3">
+                        <div class="font-medium text-sm leading-tight mb-1">${escapeHtml(book.title)}</div>
+                        <div class="text-zinc-400 text-xs">${escapeHtml(book.author_name || '')}</div>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+
+        window.onload = loadProfile;
+    </script>
+</body>
+</html>

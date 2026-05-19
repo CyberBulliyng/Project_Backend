@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - BookStore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Оригинальные стили из bookstore_wireframes.html */
+        *{box-sizing:border-box;margin:0;padding:0}
+        :root {
+            --font-sans: 'Inter', system-ui, sans-serif;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #5f5f5f;
+            --color-text-tertiary: #8f8f8f;
+            --color-text-success: #2c6e2c;
+            --color-text-danger: #b33;
+            --color-text-info: #185fa5;
+            --color-background-primary: #ffffff;
+            --color-background-secondary: #f7f7f7;
+            --color-background-success: #e6f3e6;
+            --color-background-danger: #fbeae9;
+            --color-background-info: #e6f1fb;
+            --color-border-tertiary: #e0e0e0;
+            --color-border-secondary: #c0c0c0;
+            --border-radius-md: 8px;
+            --border-radius-lg: 16px;
+        }
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-background-secondary);
+            color: var(--color-text-primary);
+        }
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+            border: 0.5px solid var(--color-border-tertiary);
+            background: var(--color-background-primary);
+            margin: 0;
+        }
+        .admin-sidebar {
+            border-right: 0.5px solid var(--color-border-tertiary);
+            padding: 24px 0;
+            background: var(--color-background-secondary);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-logo {
+            font-family: var(--font-serif);
+            font-size: 20px;
+            font-weight: 500;
+            padding: 0 20px 20px;
+            border-bottom: 0.5px solid var(--color-border-tertiary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-item {
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--color-text-secondary);
+            transition: all 0.2s;
+        }
+        .sidebar-item i { width: 20px; font-size: 16px; }
+        .sidebar-item.active {
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+            font-weight: 500;
+            border-left: 3px solid var(--color-text-primary);
+        }
+        .sidebar-item:hover:not(.active) {
+            background: var(--color-background-primary);
+            color: var(--color-text-primary);
+        }
+        .admin-content {
+            padding: 24px 28px;
+            background: var(--color-background-primary);
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .admin-title {
+            font-size: 24px;
+            font-weight: 600;
+            font-family: var(--font-serif);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            border: 0.5px solid var(--color-border-tertiary);
+            border-radius: var(--border-radius-lg);
+            padding: 16px 20px;
+            background: var(--color-background-secondary);
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: 600;
+            font-family: var(--font-serif);
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border: 0.5px solid var(--color-border-tertiary);
+            border-radius: var(--border-radius-lg);
+            background: var(--color-background-primary);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 0.5px solid var(--color-border-tertiary);
+        }
+        th {
+            background: var(--color-background-secondary);
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+        .btn-icon {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 0 4px;
+            color: var(--color-text-tertiary);
+            transition: color 0.2s;
+        }
+        .btn-icon:hover { color: var(--color-text-primary); }
+        .btn-icon.danger:hover { color: var(--color-text-danger); }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-container {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 0.5px solid var(--color-border-tertiary);
+            border-radius: var(--border-radius-md);
+            font-size: 13px;
+            background: var(--color-background-secondary);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .status-pending { background: #fff3e0; color: #b76e00; }
+        .status-processing { background: #e3f2fd; color: #0b5e7e; }
+        .status-shipped { background: #e8f5e9; color: #2e6b2e; }
+        .status-delivered { background: #e0f2e9; color: #1b5e2a; }
+        .status-cancelled { background: #ffebee; color: #b33; }
+        .btn-primary {
+            background: var(--color-text-primary);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 0.5px solid var(--color-border-secondary);
+            padding: 8px 18px;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .gap-2 { gap: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mt-4 { margin-top: 16px; }
+        .text-center { text-align: center; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book"></i> BookStore Admin
+        </div>
+        <div class="sidebar-item active" data-tab="dashboard">
+            <i class="fa-solid fa-chart-line"></i> Дашборд
+        </div>
+        <div class="sidebar-item" data-tab="books">
+            <i class="fa-solid fa-book-open"></i> Книги
+        </div>
+        <div class="sidebar-item" data-tab="orders">
+            <i class="fa-solid fa-truck"></i> Заказы
+        </div>
+        <div class="sidebar-item" data-tab="users">
+            <i class="fa-solid fa-users"></i> Пользователи
+        </div>
+        <div style="margin-top: auto; padding-top: 20px;">
+            <div class="sidebar-item" id="logout-btn">
+                <i class="fa-solid fa-sign-out-alt"></i> Выйти
+            </div>
+        </div>
+    </aside>
+
+    <main class="admin-content">
+        <div class="admin-header">
+            <div class="admin-title" id="current-tab-title">Дашборд</div>
+            <a href="index.html" class="btn-outline" style="display: inline-flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-home"></i> На главную
+            </a>
+            <div id="action-buttons"></div>
+        </div>
+        <div id="tab-content">
+            <!-- динамическое содержимое -->
+        </div>
+    </main>
+</div>
+
+<script>
+    const API_BASE = 'http://127.0.0.1:8004/api/v1';
+    let currentToken = localStorage.getItem('token');
+    let currentUser = null;
+
+    // Проверка авторизации и прав
+    async function checkAccess() {
+        if (!currentToken) {
+            window.location.href = 'index.html';
+            return false;
+        }
+        try {
+            const res = await fetch(`${API_BASE}/users/me`, {
+                headers: { Authorization: `Bearer ${currentToken}` }
+            });
+            if (!res.ok) throw new Error();
+            currentUser = await res.json();
+            // Разрешаем доступ администраторам и сотрудникам
+            if (currentUser.role !== 'admin' && currentUser.role !== 'employee') {
+                alert('Доступ запрещён. Только для администраторов и сотрудников.');
+                window.location.href = 'index.html';
+                return false;
+            }
+            return true;
+        } catch (e) {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+            return false;
+        }
+    }
+    function applyRoleBasedUI(role) {
+        const sidebarItems = document.querySelectorAll('.sidebar-item[data-tab]');
+        // Сначала скрываем все разделы, кроме дашборда
+        sidebarItems.forEach(item => {
+            if (item.dataset.tab !== 'dashboard') {
+                item.style.display = 'none';
+            }
+        });
+
+        if (role === 'admin') {
+            // Показываем все разделы
+            sidebarItems.forEach(item => item.style.display = '');
+        } else if (role === 'employee') {
+            // Показываем только "Заказы" и "Дашборд"
+            const ordersItem = document.querySelector('.sidebar-item[data-tab="orders"]');
+            if (ordersItem) ordersItem.style.display = '';
+        }
+        // customer — ничего не показываем (они сюда вообще не попадут)
+    }
+
+    // Загрузка дашборда
+    async function loadDashboard() {
+        document.getElementById('current-tab-title').innerText = 'Дашборд';
+        document.getElementById('action-buttons').innerHTML = '';
+        const container = document.getElementById('tab-content');
+        container.innerHTML = '<div class="text-center py-10">Загрузка статистики...</div>';
+        
+        try {
+            // Получаем общую статистику (количество книг, заказов, пользователей)
+            const [booksRes, ordersRes, usersRes] = await Promise.all([
+                fetch(`${API_BASE}/books/?page=1&size=1`),
+                fetch(`${API_BASE}/admin/orders`, { headers: { Authorization: `Bearer ${currentToken}` } }),
+                fetch(`${API_BASE}/admin/users`, { headers: { Authorization: `Bearer ${currentToken}` } })
+            ]);
+            const booksData = await booksRes.json();
+            const orders = await ordersRes.json();
+            const users = await usersRes.json();
+            
+            const totalBooks = booksData.total || 0;
+            const totalOrders = orders.length || 0;
+            const totalUsers = users.length || 0;
+            // Сумма всех заказов (примерная)
+            let totalRevenue = 0;
+            orders.forEach(order => { totalRevenue += order.total_amount || 0; });
+            
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-number">${totalBooks}</div><div>Книг в каталоге</div></div>
+                    <div class="stat-card"><div class="stat-number">${totalOrders}</div><div>Заказов</div></div>
+                    <div class="stat-card"><div class="stat-number">${totalUsers}</div><div>Пользователей</div></div>
+                    <div class="stat-card"><div class="stat-number">${totalRevenue.toFixed(2)} ₽</div><div>Выручка</div></div>
+                </div>
+                <div class="table-wrapper"><table><thead><tr><th>Последние заказы</th><th>Сумма</th><th>Статус</th></tr></thead><tbody>
+                    ${orders.slice(0,5).map(order => `<tr><td>Заказ #${order.id}</td><td>${order.total_amount} ₽</td><td><span class="status-badge status-${order.status}">${order.status}</span></td></tr>`).join('')}
+                    ${orders.length === 0 ? '<tr><td colspan="3">Нет заказов</td></tr>' : ''}
+                </tbody></table></div>
+            `;
+        } catch(e) {
+            container.innerHTML = '<div class="text-center py-10 text-red-500">Ошибка загрузки дашборда</div>';
+        }
+    }
+
+    // Управление книгами
+    async function loadBooks() {
+        document.getElementById('current-tab-title').innerText = 'Управление книгами';
+        document.getElementById('action-buttons').innerHTML = `<button class="btn-primary" id="add-book-btn"><i class="fa-solid fa-plus"></i> Добавить книгу</button>`;
+        const container = document.getElementById('tab-content');
+        container.innerHTML = '<div class="text-center py-10">Загрузка...</div>';
+        
+        try {
+            const res = await fetch(`${API_BASE}/books/?page=1&size=100`);
+            const data = await res.json();
+            const books = data.items || [];
+            container.innerHTML = `
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>ID</th><th>Название</th><th>Автор</th><th>Цена (₽)</th><th>Остаток</th><th>Тип</th><th>Действия</th></tr></thead>
+                        <tbody>
+                            ${books.map(book => `
+                                <tr>
+                                    <td>${book.id}</td>
+                                    <td>${book.title}</td>
+                                    <td>${book.author_name || '—'}</td>
+                                    <td>${book.price_amount}</td>
+                                    <td>${book.stock ?? '—'}</td>
+                                    <td>${book.is_electronic ? '📱 Электронная' : '📦 Физическая'}</td>
+                                    <td>
+                                        <button class="btn-icon edit-book" data-id="${book.id}"><i class="fa-solid fa-pen"></i></button>
+                                        <button class="btn-icon danger delete-book" data-id="${book.id}"><i class="fa-solid fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                            ${books.length === 0 ? '<tr><td colspan="7" class="text-center">Нет книг</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            // Обработчики кнопок
+            document.querySelectorAll('.edit-book').forEach(btn => {
+                btn.addEventListener('click', () => editBook(parseInt(btn.dataset.id)));
+            });
+            document.querySelectorAll('.delete-book').forEach(btn => {
+                btn.addEventListener('click', () => deleteBook(parseInt(btn.dataset.id)));
+            });
+            document.getElementById('add-book-btn')?.addEventListener('click', () => showBookModal());
+        } catch(e) {
+            container.innerHTML = '<div class="text-center py-10 text-red-500">Ошибка загрузки книг</div>';
+        }
+    }
+
+    async function showBookModal(bookId = null) {
+        let book = null;
+        if (bookId) {
+            const res = await fetch(`${API_BASE}/books/${bookId}`);
+            if (res.ok) book = await res.json();
+        }
+
+        // Загружаем список авторов
+        let authors = [];
+        try {
+            const authorsRes = await fetch(`${API_BASE}/authors/`);
+            if (authorsRes.ok) {
+                authors = await authorsRes.json();
+            }
+        } catch (e) {
+            console.error('Не удалось загрузить авторов', e);
+        }
+
+        // Строим опции для выпадающего списка
+        const authorOptions = authors.map(author =>
+            `<option value="${author.id}" ${book?.author_id === author.id ? 'selected' : ''}>
+                ${escapeHtml(author.name)}
+            </option>`
+        ).join('');
+
+        const modalHtml = `
+            <div class="modal-overlay" id="book-modal-overlay">
+                <div class="modal-container">
+                    <h3 style="font-size:18px; margin-bottom:16px;">${bookId ? 'Редактировать книгу' : 'Новая книга'}</h3>
+                    <form id="book-form">
+                        <div class="form-group"><label>Название *</label><input id="title" value="${book?.title || ''}" required></div>
+                        <div class="form-group">
+                            <label>Автор</label>
+                            <select id="author_id" required>
+                                <option value="">— Выберите автора —</option>
+                                ${authorOptions}
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Год</label><input id="year" type="number" value="${book?.year || ''}"></div>
+                        <div class="form-group"><label>Страниц</label><input id="pages" type="number" value="${book?.pages || ''}"></div>
+                        <div class="form-group"><label>ISBN</label><input id="isbn" value="${book?.isbn || ''}"></div>
+                        <div class="form-group"><label>Цена (₽) *</label><input id="price_amount" type="number" step="0.01" value="${book?.price_amount || ''}" required></div>
+                        <div class="form-group" id="stock-group"><label>Остаток</label><input id="stock" type="number" value="${book?.stock || 0}"></div>
+                        <div class="form-group"><label><input type="checkbox" id="is_electronic" ${book?.is_electronic ? 'checked' : ''}>Электронная книга</label></div>
+                        <div class="form-group"><label>Описание</label><textarea id="description" rows="3">${book?.description || ''}</textarea></div>
+                        <div class="flex-between gap-2" style="margin-top:20px;">
+                            <button type="button" class="btn-outline" id="close-modal">Отмена</button>
+                            <button type="submit" class="btn-primary">Сохранить</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        const overlay = document.getElementById('book-modal-overlay');
+        const closeModal = () => overlay.remove();
+        document.getElementById('close-modal').addEventListener('click', closeModal);
+
+        const stockGroup = document.getElementById('stock-group');
+        const isElectronicCheckbox = document.getElementById('is_electronic');
+
+        function toggleStockVisibility() {
+            stockGroup.style.display = isElectronicCheckbox.checked ? 'none' : '';
+        }
+        toggleStockVisibility();
+        isElectronicCheckbox.addEventListener('change', toggleStockVisibility);
+
+        document.getElementById('book-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const authorSelect = document.getElementById('author_id');
+            const data = {
+                title: document.getElementById('title').value,
+                author_id: authorSelect.value ? parseInt(authorSelect.value) : null,
+                year: parseInt(document.getElementById('year').value) || null,
+                pages: parseInt(document.getElementById('pages').value) || null,
+                isbn: document.getElementById('isbn').value || null,
+                price_amount: parseFloat(document.getElementById('price_amount').value),
+                stock: parseInt(document.getElementById('stock').value) || 0,
+                is_electronic: document.getElementById('is_electronic').checked,
+                description: document.getElementById('description').value || null
+            };
+            const url = bookId ? `${API_BASE}/admin/books/${bookId}` : `${API_BASE}/admin/books`;
+            const method = bookId ? 'PUT' : 'POST';
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentToken}` },
+                body: JSON.stringify(data)
+            });
+            if (res.ok) {
+                alert(bookId ? '✅ Книга успешно обновлена!' : '✅ Книга успешно создана!');
+                closeModal();
+                loadBooks();
+            } else {
+                const err = await res.json();
+                alert('❌ Ошибка: ' + (err.detail || 'Не удалось сохранить книгу'));
+            }
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function editBook(id) {
+        showBookModal(id);
+    }
+
+    async function deleteBook(id) {
+        if (confirm('Удалить книгу? Это действие необратимо.')) {
+            const res = await fetch(`${API_BASE}/admin/books/${id}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${currentToken}` }
+            });
+            if (res.ok) loadBooks();
+            else alert('Ошибка удаления');
+        }
+    }
+
+    // Управление заказами
+    async function loadOrders() {
+        document.getElementById('current-tab-title').innerText = 'Заказы';
+        document.getElementById('action-buttons').innerHTML = '';
+        const container = document.getElementById('tab-content');
+        container.innerHTML = '<div class="text-center py-10">Загрузка...</div>';
+        try {
+            const res = await fetch(`${API_BASE}/admin/orders`, {
+                headers: { Authorization: `Bearer ${currentToken}` }
+            });
+            const orders = await res.json();
+            container.innerHTML = `
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>ID</th><th>Пользователь</th><th>Дата</th><th>Сумма (₽)</th><th>Статус</th><th>Действия</th></tr></thead>
+                        <tbody>
+                            ${orders.map(order => `
+                                <tr>
+                                    <td>${order.id}</td>
+                                    <td>${order.user_email || order.user_id}</td>
+                                    <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                                    <td>${order.total_amount}</td>
+                                    <td><span class="status-badge status-${order.status}">${order.status}</span></td>
+                                    <td><select class="order-status-select" data-id="${order.id}">
+                                        <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>В ожидании</option>
+                                        <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>Обработка</option>
+                                        <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>Отправлен</option>
+                                        <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Доставлен</option>
+                                        <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Отменён</option>
+                                    </select></td>
+                                </tr>
+                            `).join('')}
+                            ${orders.length === 0 ? '<tr><td colspan="6">Нет заказов</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.querySelectorAll('.order-status-select').forEach(select => {
+                select.addEventListener('change', async (e) => {
+                    const orderId = parseInt(select.dataset.id);
+                    const newStatus = select.value;
+                    await fetch(`${API_BASE}/admin/orders/${orderId}/status`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentToken}` },
+                        body: JSON.stringify({ status: newStatus })
+                    });
+                    loadOrders();
+                });
+            });
+        } catch(e) {
+            container.innerHTML = '<div class="text-center py-10 text-red-500">Ошибка загрузки заказов</div>';
+        }
+    }
+
+    // Управление пользователями
+    async function loadUsers() {
+        document.getElementById('current-tab-title').innerText = 'Пользователи';
+        document.getElementById('action-buttons').innerHTML = '';
+        const container = document.getElementById('tab-content');
+        container.innerHTML = '<div class="text-center py-10">Загрузка...</div>';
+        try {
+            const res = await fetch(`${API_BASE}/admin/users`, {
+                headers: { Authorization: `Bearer ${currentToken}` }
+            });
+            const users = await res.json();
+            container.innerHTML = `
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>ID</th><th>Email</th><th>ФИО</th><th>Роль</th><th>Действия</th></tr></thead>
+                        <tbody>
+                            ${users.map(user => `
+                                <tr>
+                                    <td>${user.id}</td>
+                                    <td>${user.email}</td>
+                                    <td>${user.full_name || '—'}</td>
+                                    <td><select class="user-role-select" data-id="${user.id}">
+                                        <option value="customer" ${user.role === 'customer' ? 'selected' : ''}>Клиент</option>
+                                        <option value="employee" ${user.role === 'employee' ? 'selected' : ''}>Сотрудник</option>
+                                        <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Администратор</option>
+                                    </select></td>
+                                    <td>
+                                        <button class="btn-icon add-balance" data-id="${user.id}" data-email="${user.email}">
+                                            <i class="fa-solid fa-wallet"></i>
+                                        </button>
+                                        <button class="btn-icon danger delete-user" data-id="${user.id}">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.querySelectorAll('.add-balance').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const userId = parseInt(btn.dataset.id);
+                    const userEmail = btn.dataset.email;
+                    const amountStr = prompt(`Введите сумму в рублях для пополнения баланса пользователя ${userEmail}:`, '1000');
+                    if (amountStr === null) return;
+                    const amount = parseFloat(amountStr);
+                    if (isNaN(amount) || amount <= 0) {
+                        alert('Введите положительное число');
+                        return;
+                    }
+                    try {
+                        const res = await fetch(`${API_BASE}/admin/balance`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${currentToken}`
+                            },
+                            body: JSON.stringify({ user_id: userId, amount_rub: amount })
+                        });
+                        const data = await res.json();
+                        if (res.ok) {
+                            alert(`Баланс пополнен! Текущий баланс: ${data.balance_rub.toFixed(2)} ₽`);
+                        } else {
+                            alert('Ошибка: ' + (data.detail || 'Не удалось пополнить баланс'));
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert('Ошибка соединения');
+                    }
+                });
+            });
+            document.querySelectorAll('.user-role-select').forEach(select => {
+                select.addEventListener('change', async (e) => {
+                    const userId = parseInt(select.dataset.id);
+                    const newRole = select.value;
+                    await fetch(`${API_BASE}/admin/users/${userId}/role`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentToken}` },
+                        body: JSON.stringify({ role: newRole })
+                    });
+                });
+            });
+            document.querySelectorAll('.delete-user').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const userId = parseInt(btn.dataset.id);
+                    if (confirm('Удалить пользователя? Все его данные будут удалены.')) {
+                        await fetch(`${API_BASE}/admin/users/${userId}`, {
+                            method: 'DELETE',
+                            headers: { Authorization: `Bearer ${currentToken}` }
+                        });
+                        loadUsers();
+                    }
+                });
+            });
+        } catch(e) {
+            container.innerHTML = '<div class="text-center py-10 text-red-500">Ошибка загрузки пользователей</div>';
+        }
+    }
+
+    // Навигация
+    function switchTab(tabId) {
+        document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+        document.querySelector(`.sidebar-item[data-tab="${tabId}"]`).classList.add('active');
+        if (tabId === 'dashboard') loadDashboard();
+        else if (tabId === 'books') loadBooks();
+        else if (tabId === 'orders') loadOrders();
+        else if (tabId === 'users') loadUsers();
+    }
+
+    // Выход
+    function logout() {
+        localStorage.removeItem('token');
+        window.location.href = 'index.html';
+    }
+
+    // Инициализация
+    window.onload = async () => {
+        const hasAccess = await checkAccess();
+        if (!hasAccess) return;
+
+        // Применяем ограничения по ролям
+        applyRoleBasedUI(currentUser.role);
+        // Привязка событий
+        document.querySelectorAll('.sidebar-item[data-tab]').forEach(item => {
+            item.addEventListener('click', () => switchTab(item.dataset.tab));
+        });
+        document.getElementById('logout-btn').addEventListener('click', logout);
+        // Загружаем дашборд по умолчанию
+        loadDashboard();
+    };
+</script>
+</body>
+</html>

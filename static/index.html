@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ===== Оригинальные стили ===== */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .book-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .book-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+        .modal { animation: modalPop 0.3s ease-out; }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        /* ===== Дополнительные стили из bookstore_wireframes.html ===== */
+        *{box-sizing:border-box;margin:0;padding:0}
+        :root {
+            --font-sans: 'Inter', system-ui, sans-serif;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #5f5f5f;
+            --color-text-tertiary: #8f8f8f;
+            --color-text-success: #2c6e2c;
+            --color-text-danger: #b33;
+            --color-text-info: #185fa5;
+            --color-background-primary: #ffffff;
+            --color-background-secondary: #f7f7f7;
+            --color-background-success: #e6f3e6;
+            --color-background-danger: #fbeae9;
+            --color-background-info: #e6f1fb;
+            --color-border-tertiary: #e0e0e0;
+            --color-border-secondary: #c0c0c0;
+            --border-radius-md: 8px;
+            --border-radius-lg: 16px;
+        }
+        .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:14px}
+        .logo{font-family:var(--font-serif);font-size:18px;font-weight:500}
+        .topbar-right{display:flex;align-items:center;gap:10px}
+        .icon-btn{width:32px;height:32px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+        .badge{position:relative;display:inline-block}
+        .badge-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#E24B4A}
+        .search-bar{flex:1;max-width:360px;margin:0 16px;display:flex;align-items:center;gap:6px;padding:7px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;color:var(--color-text-tertiary)}
+        .section-title{font-size:15px;font-weight:500;margin-bottom:12px}
+        .book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+        .book-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+        .book-cover{height:120px;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:11px;text-align:center;padding:8px;line-height:1.4}
+        .book-info{padding:8px 10px 10px}
+        .book-title{font-size:12px;font-weight:500;line-height:1.3;margin-bottom:2px}
+        .book-author{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+        .book-price{font-size:13px;font-weight:500}
+        .star-row{display:flex;gap:1px;margin-bottom:3px}
+        .star{font-size:10px;color:#EF9F27}
+        .hero-banner{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:24px 28px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;background:var(--color-background-secondary)}
+        .hero-badge{font-size:11px;color:var(--color-text-info);background:var(--color-background-info);padding:3px 10px;border-radius:var(--border-radius-md);margin-bottom:8px;display:inline-block}
+        .hero-title{font-family:var(--font-serif);font-size:22px;font-weight:500;line-height:1.3;margin-bottom:6px}
+        .hero-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:14px}
+        .btn-primary{display:inline-block;padding:8px 18px;background:var(--color-text-primary);color:var(--color-background-primary);border-radius:var(--border-radius-md);font-size:13px;border:none;cursor:pointer}
+        .btn-outline{display:inline-block;padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:transparent;color:var(--color-text-primary);cursor:pointer}
+        .cats{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+        .cat-chip{padding:6px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:20px;font-size:12px;cursor:pointer}
+        .cat-chip.sel{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+        .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .form-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px 22px;background:var(--color-background-primary);max-width:420px;margin:0 auto}
+        .form-title{font-size:18px;font-weight:500;margin-bottom:4px;font-family:var(--font-serif)}
+        .form-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:18px}
+        .field{margin-bottom:14px}
+        .field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:5px}
+        .field input{width:100%;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+        .book-detail-layout{display:grid;grid-template-columns:180px 1fr;gap:20px}
+        .cart-layout{display:grid;grid-template-columns:1fr 300px;gap:16px}
+        .cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+        .cart-thumb{width:56px;height:78px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;text-align:center;padding:4px;font-family:var(--font-serif);line-height:1.3}
+        .summary-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;background:var(--color-background-primary);position:sticky;top:0}
+        .fav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+        .admin-layout{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:400px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900">
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-x-8">
+                    <a href="index.html" class="flex items-center gap-x-2 text-2xl font-semibold">
+                        📚 <span class="text-emerald-600">BookStore</span>
+                    </a>
+                    <a href="index.html" class="hover:text-emerald-600 font-medium">Главная</a>
+                    <a href="favorites.html" class="hover:text-emerald-600 font-medium">Избранное</a>
+                    <a href="cart.html" class="hover:text-emerald-600 font-medium">Корзина</a>
+                </div>
+
+                <div class="flex items-center gap-x-6">
+                    <div class="relative w-80">
+                        <input id="search-input" type="text" 
+                               class="w-full bg-zinc-100 border border-zinc-200 focus:border-emerald-500 rounded-2xl px-5 py-3 text-sm outline-none pl-12"
+                               placeholder="Поиск книг..." onkeydown="if(event.key==='Enter') searchBooks()">
+                        <i onclick="searchBooks()" class="fa-solid fa-magnifying-glass absolute left-5 top-4 text-zinc-400 cursor-pointer"></i>
+                    </div>
+
+                    <div onclick="handleProfileClick()" class="flex items-center gap-x-3 cursor-pointer">
+                        <div id="user-avatar" class="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center font-medium text-sm">?</div>
+                        <div>
+                            <p id="user-name" class="text-sm font-medium">Не авторизован</p>
+                            <p id="user-role" class="text-xs text-zinc-500">Гость</p>
+                        </div>
+                    </div>
+
+                    <button onclick="logout()" 
+                            class="text-zinc-400 hover:text-red-500 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <div class="flex justify-between items-end mb-8">
+            <h1 class="text-4xl font-semibold">Книги</h1>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6">
+                <div class="flex items-center gap-x-3">
+                    <span class="text-sm font-medium text-zinc-600">Тип:</span>
+                    <select id="filter-electronic" onchange="onFilterChange()" class="bg-white border border-zinc-200 rounded-xl px-4 py-2 text-sm">
+                        <option value="">Все книги</option>
+                        <option value="false">Только физические</option>
+                        <option value="true">Только электронные</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-x-3">
+                    <input type="checkbox" id="filter-in-stock" onchange="onFilterChange()" class="w-4 h-4 text-emerald-600 rounded border-zinc-300">
+                    <label for="filter-in-stock" class="text-sm text-zinc-600">Скрыть отсутствующие (для физических)</label>
+                </div>
+            </div>
+            <div class="flex gap-x-4">
+                <select id="sort-select" onchange="loadBooks()" class="bg-white border border-zinc-200 rounded-2xl px-5 py-3 text-sm">
+                    <option value="title">По названию</option>
+                    <option value="price">По цене ↑</option>
+                    <option value="-price">По цене ↓</option>
+                </select>
+                <button onclick="loadBooks()" 
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 rounded-2xl font-medium flex items-center gap-x-2">
+                    <i class="fa-solid fa-rotate"></i> Обновить
+                </button>
+            </div>
+        </div>
+
+        <div id="books-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <div class="text-center py-20 text-zinc-400 col-span-full">Загрузка книг...</div>
+        </div>
+    </div>
+
+    <div onclick="if(event.target.id==='book-modal')hideBookModal()" 
+         id="book-modal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center">
+        <div onclick="event.stopPropagation()" 
+             class="bg-white rounded-3xl max-w-2xl w-full mx-4 overflow-hidden">
+            <div id="modal-content" class="p-8"></div>
+        </div>
+    </div>
+
+    <div onclick="if(event.target.id==='profile-modal')hideProfileModal()" 
+         id="profile-modal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center">
+        <div class="bg-white rounded-3xl w-full max-w-md mx-4 modal">
+            <div class="p-8">
+                <div id="profile-info" class="hidden">
+                    <div class="text-center mb-6">
+                        <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl font-medium mx-auto mb-4" id="profile-avatar">?</div>
+                        <h2 id="profile-fullname" class="text-2xl font-semibold">Имя</h2>
+                        <p id="profile-email" class="text-zinc-500">email@example.com</p>
+                        <p id="profile-role-badge" class="mt-2 inline-block px-3 py-1 bg-zinc-100 rounded-full text-sm">Роль</p>
+                    </div>
+                    <button onclick="logoutAndClose()" class="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-2xl font-medium">Выйти</button>
+                    <button onclick="hideProfileModal()" class="mt-3 w-full text-zinc-500 hover:text-zinc-700 py-3">Закрыть</button>
+                </div>
+                
+                <div id="login-form">
+                    <h2 class="text-2xl font-semibold mb-6">Вход в аккаунт</h2>
+                    <input id="login-email" type="email" placeholder="Email" 
+                           class="w-full mb-4 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <input id="login-password" type="password" placeholder="Пароль" 
+                           class="w-full mb-6 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <button onclick="login()" 
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-medium">Войти</button>
+                    <div class="text-center mt-4">
+                        <button onclick="switchToRegister()" class="text-emerald-600 text-sm">Нет аккаунта? Зарегистрироваться</button>
+                    </div>
+                </div>
+
+                <div id="register-form" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-6">Регистрация</h2>
+                    <input id="reg-email" type="email" placeholder="Email" class="w-full mb-4 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <input id="reg-name" type="text" placeholder="ФИО" class="w-full mb-4 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <input id="reg-password" type="password" placeholder="Пароль" class="w-full mb-6 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <button onclick="register()" 
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-medium">Создать аккаунт</button>
+                    <div class="text-center mt-4">
+                        <button onclick="switchToLogin()" class="text-emerald-600 text-sm">Уже есть аккаунт? Войти</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <a id="admin-link" href="admin.html" 
+       class="hidden fixed bottom-6 right-6 bg-zinc-900 text-white px-6 py-3 rounded-3xl shadow-xl flex items-center gap-x-2 hover:bg-black">
+        <i class="fa-solid fa-cog"></i> Панель администратора
+    </a>
+
+    <script>
+        // Оригинальный JavaScript без изменений
+        const API_BASE = 'http://127.0.0.1:8004/api/v1';
+        let currentToken = localStorage.getItem('token');
+        let currentUser = null;
+
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const res = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                currentToken = data.access_token;
+                localStorage.setItem('token', currentToken);
+                await loadCurrentUser();
+                hideProfileModal();
+                location.reload();
+            } else {
+                alert('Неверный логин или пароль');
+            }
+        }
+
+        async function register() {
+            const email = document.getElementById('reg-email').value;
+            const full_name = document.getElementById('reg-name').value;
+            const password = document.getElementById('reg-password').value;
+            const res = await fetch(`${API_BASE}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, full_name, password })
+            });
+            if (res.ok) {
+                alert('Регистрация успешна! Теперь войдите.');
+                switchToLogin();
+            } else {
+                alert('Ошибка регистрации');
+            }
+        }
+
+        function switchToRegister() {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+        }
+
+        function switchToLogin() {
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        }
+
+        async function loadCurrentUser() {
+            if (!currentToken) {
+                document.getElementById('user-name').textContent = 'Не авторизован';
+                document.getElementById('user-role').textContent = 'Гость';
+                document.getElementById('user-avatar').textContent = '?';
+                return;
+            }
+            const res = await fetch(`${API_BASE}/users/me`, {
+                headers: { Authorization: `Bearer ${currentToken}` }
+            });
+            if (res.ok) {
+                currentUser = await res.json();
+                document.getElementById('user-name').textContent = currentUser.full_name;
+                document.getElementById('user-role').textContent = currentUser.role === 'admin' ? 'Администратор' : 
+                                                                   currentUser.role === 'employee' ? 'Сотрудник' : 'Клиент';
+                document.getElementById('user-avatar').textContent = currentUser.full_name.split(' ').map(w => w[0]).join('').slice(0,2);
+                if (currentUser.role === 'admin' || currentUser.role === 'employee') {
+                    document.getElementById('admin-link').classList.remove('hidden');
+                }
+            } else {
+                localStorage.removeItem('token');
+                currentToken = null;
+            }
+        }
+
+        function handleProfileClick() {
+            if (currentToken) {
+                window.location.href = 'profile.html';
+            } else {
+                toggleProfileModal();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            currentToken = null;
+            currentUser = null;
+            location.reload();
+        }
+
+        function logoutAndClose() {
+            logout();
+            hideProfileModal();
+        }
+
+        function onFilterChange() {
+            loadBooks();  // перезагрузка списка с текущими фильтрами
+        }
+
+        async function loadBooks() {
+            const sort = document.getElementById('sort-select').value;
+            // Получаем фильтры
+            const isElectronicSelect = document.getElementById('filter-electronic');
+            const isElectronic = isElectronicSelect.value;  // "" (все), "true", "false"
+            const hideOutOfStock = document.getElementById('filter-in-stock').checked;
+
+            const urlSearch = new URLSearchParams(window.location.search).get('search') || '';
+            const inputSearch = document.getElementById('search-input').value.trim();
+            const search = inputSearch || urlSearch;
+            if (urlSearch && !inputSearch) document.getElementById('search-input').value = urlSearch;
+            
+            // Формируем параметры запроса
+            const params = new URLSearchParams({ sort, page: 1, size: 20 });
+            if (search) params.append('search', search);
+            if (isElectronic) params.append('is_electronic', isElectronic);
+            if (hideOutOfStock) params.append('hide_out_of_stock', 'true');
+
+            const res = await fetch(`${API_BASE}/books/?${params.toString()}`);
+            const data = await res.json();
+            const grid = document.getElementById('books-grid');
+            grid.innerHTML = '';
+            
+            if (!data.items || data.items.length === 0) {
+                grid.innerHTML = '<div class="text-center py-20 text-zinc-400 col-span-full">Книги не найдены</div>';
+                return;
+            }
+            
+            data.items.forEach(book => {
+                const isAvailable = book.is_electronic || book.stock > 0;
+                const addButtonHtml = isAvailable
+                ? `<button onclick="event.stopPropagation(); addToCart(${book.id});"
+                        class="bg-emerald-600 text-white px-6 py-2 rounded-2xl text-sm font-medium hover:bg-emerald-700">
+                    В корзину
+                </button>`
+                : `<button disabled
+                        class="bg-zinc-300 text-zinc-500 px-6 py-2 rounded-2xl text-sm font-medium cursor-not-allowed">
+                    Нет в наличии
+                </button>`;
+                // Опционально: добавим метку "Электронная" или "Физическая" на карточку
+                const typeLabel = book.is_electronic 
+                    ? '<span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">Электронная</span>'
+                    : '<span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">Физическая</span>';
+                
+                // Если физическая и stock=0, можно показать плашку "Нет в наличии"
+                const outOfStockBadge = (!book.is_electronic && book.stock === 0)
+                    ? '<span class="text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full">Нет в наличии</span>'
+                    : '';
+                
+                const card = document.createElement('div');
+                card.className = 'book-card bg-white rounded-3xl overflow-hidden cursor-pointer border border-zinc-100';
+                card.innerHTML = `
+                    <img src="https://picsum.photos/id/${100 + book.id}/300/400" 
+                        class="w-full aspect-[5/6] object-cover">
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg leading-tight mb-1">${book.title}</h3>
+                        <p class="text-zinc-500 text-sm">${book.author_name || 'Неизвестный автор'}</p>
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            ${typeLabel}
+                            ${outOfStockBadge}
+                        </div>
+                        <div class="flex justify-between items-end mt-4">
+                            <div>
+                                <span class="text-2xl font-semibold">${parseFloat(book.price_amount).toFixed(2)} ₽</span>
+                            </div>
+                            ${addButtonHtml}
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => window.location.href = `book_detail.html?id=${book.id}`;
+                grid.appendChild(card);
+            });
+        }
+
+        async function showBookModal(id) {
+            const res = await fetch(`${API_BASE}/books/${id}`);
+            const book = await res.json();
+            const html = `
+                <div class="flex gap-8">
+                    <img src="https://picsum.photos/id/${100 + book.id}/300/400" 
+                         class="w-80 rounded-3xl shadow-xl object-cover">
+                    <div class="flex-1">
+                        <h1 class="text-3xl font-semibold mb-2">${book.title}</h1>
+                        <p class="text-emerald-600 mb-6">${book.author_name || 'Неизвестный автор'} • ${book.year || '?'} • ${book.pages || '?'} стр.</p>
+                        <p class="text-zinc-600 leading-relaxed mb-8">${book.description || 'Описание книги отсутствует'}</p>
+                        <div class="flex items-center justify-between">
+                            <div class="text-4xl font-bold">${book.price_amount} ₽</div>
+                            <div class="flex gap-3">
+                                <button onclick="toggleFavorite(${book.id}); hideBookModal()" 
+                                        class="px-8 py-4 border border-zinc-300 hover:border-zinc-400 rounded-2xl flex items-center gap-x-2">
+                                    <i class="fa-solid fa-heart"></i> В избранное
+                                </button>
+                                <button onclick="addToCart(${book.id}); hideBookModal()" 
+                                        class="px-10 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-medium">
+                                    Купить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('book-modal').classList.remove('hidden');
+        }
+
+        function hideBookModal() {
+            document.getElementById('book-modal').classList.add('hidden');
+        }
+
+        async function addToCart(bookId) {
+            if (!currentToken) {
+                toggleProfileModal();
+                return;
+            }
+            await fetch(`${API_BASE}/cart/items`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${currentToken}`
+                },
+                body: JSON.stringify({ book_id: bookId, quantity: 1 })
+            });
+            alert('✅ Книга добавлена в корзину!');
+        }
+
+        async function toggleFavorite(bookId) {
+            if (!currentToken) {
+                toggleProfileModal();
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/favorites/${bookId}`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${currentToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                if (res.ok) {
+                    alert('❤️ Книга добавлена в избранное!');
+                } else if (res.status === 401) {
+                    alert('Сессия истекла. Войдите заново.');
+                    logout();
+                } else {
+                    alert('Ошибка при добавлении в избранное');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка соединения');
+            }
+        }
+
+        function toggleProfileModal() {
+            if (currentToken) {
+                document.getElementById('profile-info').classList.remove('hidden');
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('register-form').classList.add('hidden');
+                document.getElementById('profile-fullname').textContent = currentUser?.full_name || '';
+                document.getElementById('profile-email').textContent = currentUser?.email || '';
+                document.getElementById('profile-role-badge').textContent = currentUser?.role === 'admin' ? 'Администратор' : 
+                                                                           currentUser?.role === 'employee' ? 'Сотрудник' : 'Клиент';
+                document.getElementById('profile-avatar').textContent = currentUser?.full_name?.split(' ').map(w => w[0]).join('').slice(0,2) || '?';
+            } else {
+                document.getElementById('profile-info').classList.add('hidden');
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('register-form').classList.add('hidden');
+            }
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function hideProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function searchBooks() {
+            loadBooks();
+        }
+
+        window.onload = async () => {
+            await loadCurrentUser();
+            loadBooks();
+        };
+    </script>
+</body>
+</html>

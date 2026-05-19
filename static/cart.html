@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина - BookStore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ===== Оригинальные стили ===== */
+        .modal { animation: modalPop 0.3s ease-out; }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        /* ===== Дополнительные стили из bookstore_wireframes.html ===== */
+        *{box-sizing:border-box;margin:0;padding:0}
+        :root {
+            --font-sans: 'Inter', system-ui, sans-serif;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #5f5f5f;
+            --color-text-tertiary: #8f8f8f;
+            --color-text-success: #2c6e2c;
+            --color-text-danger: #b33;
+            --color-text-info: #185fa5;
+            --color-background-primary: #ffffff;
+            --color-background-secondary: #f7f7f7;
+            --color-background-success: #e6f3e6;
+            --color-background-danger: #fbeae9;
+            --color-background-info: #e6f1fb;
+            --color-border-tertiary: #e0e0e0;
+            --color-border-secondary: #c0c0c0;
+            --border-radius-md: 8px;
+            --border-radius-lg: 16px;
+        }
+        .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:14px}
+        .logo{font-family:var(--font-serif);font-size:18px;font-weight:500}
+        .topbar-right{display:flex;align-items:center;gap:10px}
+        .icon-btn{width:32px;height:32px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+        .badge{position:relative;display:inline-block}
+        .badge-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#E24B4A}
+        .search-bar{flex:1;max-width:360px;margin:0 16px;display:flex;align-items:center;gap:6px;padding:7px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;color:var(--color-text-tertiary)}
+        .section-title{font-size:15px;font-weight:500;margin-bottom:12px}
+        .book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+        .book-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+        .book-cover{height:120px;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:11px;text-align:center;padding:8px;line-height:1.4}
+        .book-info{padding:8px 10px 10px}
+        .book-title{font-size:12px;font-weight:500;line-height:1.3;margin-bottom:2px}
+        .book-author{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+        .book-price{font-size:13px;font-weight:500}
+        .star-row{display:flex;gap:1px;margin-bottom:3px}
+        .star{font-size:10px;color:#EF9F27}
+        .hero-banner{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:24px 28px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;background:var(--color-background-secondary)}
+        .hero-badge{font-size:11px;color:var(--color-text-info);background:var(--color-background-info);padding:3px 10px;border-radius:var(--border-radius-md);margin-bottom:8px;display:inline-block}
+        .hero-title{font-family:var(--font-serif);font-size:22px;font-weight:500;line-height:1.3;margin-bottom:6px}
+        .hero-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:14px}
+        .btn-primary{display:inline-block;padding:8px 18px;background:var(--color-text-primary);color:var(--color-background-primary);border-radius:var(--border-radius-md);font-size:13px;border:none;cursor:pointer}
+        .btn-outline{display:inline-block;padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:transparent;color:var(--color-text-primary);cursor:pointer}
+        .cats{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+        .cat-chip{padding:6px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:20px;font-size:12px;cursor:pointer}
+        .cat-chip.sel{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+        .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .form-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px 22px;background:var(--color-background-primary);max-width:420px;margin:0 auto}
+        .form-title{font-size:18px;font-weight:500;margin-bottom:4px;font-family:var(--font-serif)}
+        .form-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:18px}
+        .field{margin-bottom:14px}
+        .field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:5px}
+        .field input{width:100%;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+        .book-detail-layout{display:grid;grid-template-columns:180px 1fr;gap:20px}
+        .cart-layout{display:grid;grid-template-columns:1fr 300px;gap:16px}
+        .cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+        .cart-thumb{width:56px;height:78px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;text-align:center;padding:4px;font-family:var(--font-serif);line-height:1.3}
+        .summary-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;background:var(--color-background-primary);position:sticky;top:0}
+        .fav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+        .admin-layout{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:400px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+    </style>
+</head>
+<body class="bg-zinc-50">
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-x-8">
+                    <a href="index.html" class="flex items-center gap-x-2 text-2xl font-semibold">
+                        📚 <span class="text-emerald-600">BookStore</span>
+                    </a>
+                    <a href="index.html" class="hover:text-emerald-600 font-medium">Главная</a>
+                    <a href="favorites.html" class="hover:text-emerald-600 font-medium">Избранное</a>
+                    <a href="cart.html" class="text-emerald-600 font-medium">Корзина</a>
+                </div>
+
+                <div class="flex items-center gap-x-6">
+                    <div class="relative w-80">
+                        <input id="search-input" type="text" 
+                               class="w-full bg-zinc-100 border border-zinc-200 focus:border-emerald-500 rounded-2xl px-5 py-3 text-sm outline-none pl-12"
+                               placeholder="Поиск книг...">
+                        <i onclick="searchBooks()" class="fa-solid fa-magnifying-glass absolute left-5 top-4 text-zinc-400 cursor-pointer"></i>
+                    </div>
+
+                    <div onclick="handleProfileClick()" class="flex items-center gap-x-3 cursor-pointer">
+                        <div id="user-avatar" class="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center font-medium text-sm">?</div>
+                        <div>
+                            <p id="user-name" class="text-sm font-medium">Не авторизован</p>
+                            <p id="user-role" class="text-xs text-zinc-500">Гость</p>
+                        </div>
+                    </div>
+
+                    <button onclick="logout()" class="text-zinc-400 hover:text-red-500 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <h1 class="text-4xl font-semibold mb-8">Корзина</h1>
+        <div id="cart-items" class="space-y-4">
+            <div class="text-center py-20 text-zinc-400">Загрузка...</div>
+        </div>
+        <div id="cart-total" class="mt-8 text-right text-2xl font-semibold"></div>
+        <div id="cart-actions" class="mt-6 text-right hidden">
+            <button onclick="checkout()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-2xl font-medium">
+                Оформить заказ
+            </button>
+        </div>
+    </div>
+
+    <div onclick="if(event.target.id==='profile-modal')hideProfileModal()" 
+         id="profile-modal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center">
+        <div class="bg-white rounded-3xl w-full max-w-md mx-4 modal">
+            <div class="p-8">
+                <div id="profile-info" class="hidden">
+                    <div class="text-center mb-6">
+                        <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl font-medium mx-auto mb-4" id="profile-avatar">?</div>
+                        <h2 id="profile-fullname" class="text-2xl font-semibold">Имя</h2>
+                        <p id="profile-email" class="text-zinc-500">email@example.com</p>
+                        <p id="profile-role-badge" class="mt-2 inline-block px-3 py-1 bg-zinc-100 rounded-full text-sm">Роль</p>
+                    </div>
+                    <button onclick="logoutAndClose()" class="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-2xl font-medium">Выйти</button>
+                    <button onclick="hideProfileModal()" class="mt-3 w-full text-zinc-500 hover:text-zinc-700 py-3">Закрыть</button>
+                </div>
+                
+                <div id="login-form">
+                    <h2 class="text-2xl font-semibold mb-6">Вход в аккаунт</h2>
+                    <input id="login-email" type="email" placeholder="Email" 
+                           class="w-full mb-4 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <input id="login-password" type="password" placeholder="Пароль" 
+                           class="w-full mb-6 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <button onclick="login()" 
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-medium">Войти</button>
+                    <div class="text-center mt-4">
+                        <button onclick="switchToRegister()" class="text-emerald-600 text-sm">Нет аккаунта? Зарегистрироваться</button>
+                    </div>
+                </div>
+
+                <div id="register-form" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-6">Регистрация</h2>
+                    <input id="reg-email" type="email" placeholder="Email" class="w-full mb-4 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <input id="reg-name" type="text" placeholder="ФИО" class="w-full mb-4 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <input id="reg-password" type="password" placeholder="Пароль" class="w-full mb-6 px-5 py-4 rounded-2xl border border-zinc-200 focus:border-emerald-500 outline-none">
+                    <button onclick="register()" 
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-medium">Создать аккаунт</button>
+                    <div class="text-center mt-4">
+                        <button onclick="switchToLogin()" class="text-emerald-600 text-sm">Уже есть аккаунт? Войти</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Весь оригинальный JavaScript без изменений
+        const API_BASE = 'http://127.0.0.1:8004/api/v1';
+        let currentToken = localStorage.getItem('token');
+        let currentUser = null;
+
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const res = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                currentToken = data.access_token;
+                localStorage.setItem('token', currentToken);
+                await loadCurrentUser();
+                hideProfileModal();
+                loadCart();
+            } else {
+                alert('Неверный логин или пароль');
+            }
+        }
+
+        async function register() {
+            const email = document.getElementById('reg-email').value;
+            const full_name = document.getElementById('reg-name').value;
+            const password = document.getElementById('reg-password').value;
+            const res = await fetch(`${API_BASE}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, full_name, password })
+            });
+            if (res.ok) {
+                alert('Регистрация успешна! Теперь войдите.');
+                switchToLogin();
+            } else {
+                alert('Ошибка регистрации');
+            }
+        }
+
+        function switchToRegister() {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+        }
+
+        function switchToLogin() {
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        }
+
+        async function loadCurrentUser() {
+            if (!currentToken) {
+                document.getElementById('user-name').textContent = 'Не авторизован';
+                document.getElementById('user-role').textContent = 'Гость';
+                document.getElementById('user-avatar').textContent = '?';
+                return;
+            }
+            const res = await fetch(`${API_BASE}/users/me`, {
+                headers: { Authorization: `Bearer ${currentToken}` }
+            });
+            if (res.ok) {
+                currentUser = await res.json();
+                document.getElementById('user-name').textContent = currentUser.full_name;
+                document.getElementById('user-role').textContent = currentUser.role === 'admin' ? 'Администратор' : 
+                                                                   currentUser.role === 'employee' ? 'Сотрудник' : 'Клиент';
+                document.getElementById('user-avatar').textContent = currentUser.full_name.split(' ').map(w => w[0]).join('').slice(0,2);
+            } else {
+                localStorage.removeItem('token');
+                currentToken = null;
+            }
+        }
+
+        function handleProfileClick() {
+            if (currentToken) {
+                window.location.href = 'profile.html';
+            } else {
+                toggleProfileModal();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            currentToken = null;
+            currentUser = null;
+            location.reload();
+        }
+
+        function logoutAndClose() {
+            logout();
+            hideProfileModal();
+        }
+
+        async function loadCart() {
+            if (!currentToken) {
+                document.getElementById('cart-items').innerHTML = '<div class="text-center py-20 text-zinc-400">Войдите, чтобы просмотреть корзину</div>';
+                document.getElementById('cart-total').innerHTML = '';
+                document.getElementById('cart-actions').classList.add('hidden');
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/cart/`, {
+                    headers: { 
+                        'Authorization': `Bearer ${currentToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                if (res.status === 401) {
+                    document.getElementById('cart-items').innerHTML = '<div class="text-center py-20 text-zinc-400">Сессия истекла. <button onclick="toggleProfileModal()" class="text-emerald-600">Войдите заново</button></div>';
+                    document.getElementById('cart-total').innerHTML = '';
+                    document.getElementById('cart-actions').classList.add('hidden');
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                const data = await res.json();
+                const items = data.items || [];
+                const container = document.getElementById('cart-items');
+                if (items.length === 0) {
+                    container.innerHTML = '<div class="text-center py-20 text-zinc-400">Корзина пуста</div>';
+                    document.getElementById('cart-total').innerHTML = '';
+                    document.getElementById('cart-actions').classList.add('hidden');
+                    return;
+                }
+                let totalKopecks = 0;
+                container.innerHTML = '';
+                for (const item of items) {
+                    const priceKopecks = Math.round(item.price_amount * 100);
+                    const subtotalKopecks = priceKopecks * item.quantity;
+                    totalKopecks += subtotalKopecks;
+                    const priceStr = (priceKopecks / 100).toFixed(2);
+                    const subtotalStr = (subtotalKopecks / 100).toFixed(2);
+                    const stock = item.stock ?? 0;
+                    const isElectronic = item.is_electronic || false;
+                    const typeBadge = isElectronic 
+                        ? '<span class="inline-block text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">Электронная</span>'
+                        : '<span class="inline-block text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">Физическая</span>';
+
+                    // Визуальное предупреждение, если превышен stock (только для физических)
+                    const exceedClass = (!isElectronic && item.quantity > stock) ? 'border-2 border-red-300 bg-red-50' : '';
+                    const exceedMsg = (!isElectronic && item.quantity > stock) 
+                        ? `<p class="text-red-600 text-sm mt-1">⚠️ Превышает остаток (в наличии: ${stock})</p>` 
+                        : '';
+
+                    container.innerHTML += `
+                        <div id="cart-item-${item.id}" class="bg-white rounded-2xl p-6 flex gap-6 items-center ${exceedClass}"
+                            data-book-id="${item.book_id}" data-stock="${stock}" data-is-electronic="${isElectronic}">
+                            <img src="https://picsum.photos/id/${100 + item.book_id}/100/100" class="w-24 h-24 object-cover rounded-xl">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-xl">${escapeHtml(item.title)}</h3>
+                                <p class="text-zinc-500">${escapeHtml(item.author_name || 'Неизвестный автор')}</p>
+                                <div class="flex items-center gap-2 mt-1">
+                                    ${typeBadge}
+                                </div>
+                                ${exceedMsg}
+                                <div class="flex items-center gap-4 mt-2">
+                                    <div class="flex items-center gap-2">
+                                        <button class="btn-minus w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200" onclick="updateQuantity(${item.id}, ${item.quantity - 1}, ${priceKopecks / 100}, ${stock}, ${isElectronic})">-</button>
+                                        <span class="qty-display w-8 text-center">${item.quantity}</span>
+                                        <button class="btn-plus w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200" onclick="updateQuantity(${item.id}, ${item.quantity + 1}, ${priceKopecks / 100}, ${stock}, ${isElectronic})">+</button>
+                                    </div>
+                                    <p class="item-subtotal text-emerald-600 font-medium">${priceStr} ₽ × ${item.quantity} = ${subtotalStr} ₽</p>
+                                </div>
+                            </div>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">
+                                <i class="fa-solid fa-trash text-xl"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+                document.getElementById('cart-total').innerHTML = `Итого: ${(totalKopecks / 100).toFixed(2)} ₽`;
+                document.getElementById('cart-actions').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading cart:', error);
+                document.getElementById('cart-items').innerHTML = '<div class="text-center py-20 text-red-500">Ошибка загрузки корзины. Проверьте соединение с сервером.</div>';
+            }
+        }
+
+        async function updateQuantity(cartItemId, newQuantity, priceAmount, stock, isElectronic) {
+            if (newQuantity < 1) {
+                await removeFromCart(cartItemId);
+                return;
+            }
+
+            // Проверка превышения остатка для физических книг
+            if (!isElectronic && newQuantity > stock) {
+                alert(`Нельзя добавить больше ${stock} шт. (доступно на складе)`);
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/cart/items/${cartItemId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${currentToken}`
+                    },
+                    body: JSON.stringify({ quantity: newQuantity })
+                });
+                if (!res.ok) {
+                    console.error('Failed to update quantity');
+                    return;
+                }
+
+                // Обновляем DOM
+                const priceKopecks = Math.round(priceAmount * 100);
+                const subtotalStr = (priceKopecks * newQuantity / 100).toFixed(2);
+                const priceStr = (priceKopecks / 100).toFixed(2);
+
+                const row = document.getElementById(`cart-item-${cartItemId}`);
+                row.querySelector('.qty-display').textContent = newQuantity;
+                row.querySelector('.item-subtotal').textContent = `${priceStr} ₽ × ${newQuantity} = ${subtotalStr} ₽`;
+                row.querySelector('.btn-minus').setAttribute('onclick', `updateQuantity(${cartItemId}, ${newQuantity - 1}, ${priceAmount}, ${stock}, ${isElectronic})`);
+                row.querySelector('.btn-plus').setAttribute('onclick', `updateQuantity(${cartItemId}, ${newQuantity + 1}, ${priceAmount}, ${stock}, ${isElectronic})`);
+
+                // Обновить рамку превышения, если количество укладывается в stock
+                if (!isElectronic && newQuantity <= stock) {
+                    row.classList.remove('border-2', 'border-red-300', 'bg-red-50');
+                    const warn = row.querySelector('p.text-red-600');
+                    if (warn) warn.remove();
+                }
+
+                recalcTotal();
+            } catch (error) {
+                console.error('Error updating quantity:', error);
+            }
+        }
+
+        function recalcTotal() {
+            let totalKopecks = 0;
+            document.querySelectorAll('.item-subtotal').forEach(el => {
+                const match = el.textContent.match(/([\d.]+)\s*₽\s*$/);
+                if (match) totalKopecks += Math.round(parseFloat(match[1]) * 100);
+            });
+            document.getElementById('cart-total').innerHTML = `Итого: ${(totalKopecks / 100).toFixed(2)} ₽`;
+        }
+
+        async function removeFromCart(cartItemId) {
+            try {
+                const res = await fetch(`${API_BASE}/cart/items/${cartItemId}`, {
+                    method: 'DELETE',
+                    headers: { Authorization: `Bearer ${currentToken}` }
+                });
+                if (res.ok) loadCart();
+                else alert('Ошибка при удалении');
+            } catch (error) {
+                console.error('Error removing from cart:', error);
+                alert('Ошибка соединения');
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        async function checkout() {
+            if (!currentToken) {
+                toggleProfileModal();
+                return;
+            }
+
+            // Проверка всех позиций перед отправкой заказа
+            const items = document.querySelectorAll('[data-book-id]');
+            for (const item of items) {
+                const stock = parseInt(item.dataset.stock) || 0;
+                const isElectronic = item.dataset.isElectronic === 'true';
+                const qtyDisplay = item.querySelector('.qty-display');
+                const quantity = parseInt(qtyDisplay.textContent) || 0;
+
+                if (!isElectronic && quantity > stock) {
+                    alert(`Невозможно оформить заказ: для книги «${item.querySelector('h3').textContent}» количество (${quantity}) превышает остаток (${stock}). Уменьшите количество.`);
+                    return;
+                }
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/orders/`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${currentToken}` }
+                });
+                if (res.ok) {
+                    alert('✅ Заказ оформлен! Спасибо за покупку!');
+                    loadCart();
+                } else {
+                    const err = await res.json();
+                    alert(`❌ Ошибка: ${err.detail || 'Не удалось оформить заказ'}`);
+                }
+            } catch (error) {
+                console.error('Checkout error:', error);
+                alert('Ошибка соединения');
+            }
+        }
+
+        function toggleProfileModal() {
+            if (currentToken) {
+                document.getElementById('profile-info').classList.remove('hidden');
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('register-form').classList.add('hidden');
+                document.getElementById('profile-fullname').textContent = currentUser?.full_name || '';
+                document.getElementById('profile-email').textContent = currentUser?.email || '';
+                document.getElementById('profile-role-badge').textContent = currentUser?.role === 'admin' ? 'Администратор' : 
+                                                                           currentUser?.role === 'employee' ? 'Сотрудник' : 'Клиент';
+                document.getElementById('profile-avatar').textContent = currentUser?.full_name?.split(' ').map(w => w[0]).join('').slice(0,2) || '?';
+            } else {
+                document.getElementById('profile-info').classList.add('hidden');
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('register-form').classList.add('hidden');
+            }
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function hideProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function searchBooks() {
+            const query = document.getElementById('search-input').value;
+            if (query) window.location.href = `index.html?search=${query}`;
+        }
+
+        window.onload = async () => {
+            await loadCurrentUser();
+            await loadCart();
+        };
+    </script>
+</body>
+</html>
